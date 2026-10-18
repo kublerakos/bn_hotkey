@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Named rectangle",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string"
+      },
+      "x": {
+        "type": "integer"
+      },
+      "y": {
+        "type": "integer"
+      },
+      "w": {
+        "type": "integer"
+      },
+      "h": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "name",
+      "x",
+      "y",
+      "w",
+      "h"
+    ],
+    "additionalProperties": false
+  }
+}

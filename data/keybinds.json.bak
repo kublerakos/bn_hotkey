@@ -1,0 +1,15 @@
+[
+    {"name": "Pass", "bind": "<tab>", "action": "pass_turn"},
+    {"name": "Retreat", "bind": "r", "action": "retreat"},
+    {"name": "AfterW0A0", "bind": "q", "action": "after_w0a0"},
+    {"name": "AfterW0A1", "bind": "w", "action": "after_w0a1"},
+    {"name": "AfterW0A2", "bind": "e", "action": "after_w0a2"},
+    {"name": "AfterW1A1", "bind": "s", "action": "after_w1a1"},
+    {"name": "AfterW1A2", "bind": "d", "action": "after_w1a2"},
+    {"name": "AfterW1A3", "bind": "f", "action": "after_w1a3"},
+    {"name": "AfterW2A2", "bind": "c", "action": "after_w2a2"},
+    {"name": "AfterW2A3", "bind": "v", "action": "after_w2a3"},
+    {"name": "AfterW2A4", "bind": "b", "action": "after_w2a4"},
+    {"name": "Skip", "bind": "<space>", "action": "skip_battle_end"},
+    {"name": "Fight", "bind": "a", "action": "start_fight"}
+]

@@ -1,0 +1,3 @@
+#!/bin/sh
+
+/home/kuebee/Documents/Scripts/bn_hotkey/.venv/bin/python /home/kuebee/Documents/Scripts/bn_hotkey/source/pixel_check_editor.py

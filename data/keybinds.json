@@ -1,0 +1,37 @@
+[
+    {
+        "bind": "<tab>",
+        "action": "pass_turn",
+        "name": "Pass"
+    },
+    {
+        "bind": "r",
+        "action": "retreat",
+        "name": "Retreat"
+    },
+    {
+        "bind": "q",
+        "action": "target_with_ability_1",
+        "name": "Target with ability 1"
+    },
+    {
+        "bind": "w",
+        "action": "target_with_ability_2",
+        "name": "Target with ability 2"
+    },
+    {
+        "bind": "e",
+        "action": "target_with_ability_3",
+        "name": "Target with ability 3"
+    },
+    {
+        "bind": "<space>",
+        "action": "skip_battle_end",
+        "name": "Skip"
+    },
+    {
+        "bind": "a",
+        "action": "start_fight",
+        "name": "Fight"
+    }
+]
