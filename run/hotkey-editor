@@ -1,3 +1,0 @@
-#!/bin/sh
-
-/home/kuebee/Documents/Scripts/bn_hotkey/.venv/bin/python /home/kuebee/Documents/Scripts/bn_hotkey/source/main.py >> hotkey.log 2>&1
