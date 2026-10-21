@@ -1,37 +1,37 @@
 [
     {
-        "bind": "<tab>",
+        "action": "start_fight",
+        "bind": "f",
+        "name": "Fight"
+    },
+    {
         "action": "pass_turn",
+        "bind": "<tab>",
         "name": "Pass"
     },
     {
-        "bind": "r",
         "action": "retreat",
+        "bind": "r",
         "name": "Retreat"
     },
     {
-        "bind": "q",
-        "action": "target_with_ability_1",
-        "name": "Target with ability 1"
-    },
-    {
-        "bind": "w",
-        "action": "target_with_ability_2",
-        "name": "Target with ability 2"
-    },
-    {
-        "bind": "e",
-        "action": "target_with_ability_3",
-        "name": "Target with ability 3"
-    },
-    {
-        "bind": "<space>",
         "action": "skip_battle_end",
+        "bind": "<space>",
         "name": "Skip"
     },
     {
-        "bind": "a",
-        "action": "start_fight",
-        "name": "Fight"
+        "action": "target_with_ability_1",
+        "bind": "q",
+        "name": "Target with ability 1"
+    },
+    {
+        "action": "target_with_ability_2",
+        "bind": "w",
+        "name": "Target with ability 2"
+    },
+    {
+        "action": "target_with_ability_3",
+        "bind": "e",
+        "name": "Target with ability 3"
     }
 ]
