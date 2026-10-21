@@ -3,13 +3,13 @@ import data_loader, game_utils, os_utils
 from common import RectCheck
 from log import log
 
-class Farm():
+class OneShot():
     def __init__(self) -> None:
         data_loader.load_all()
-        self.HEAVY1 = "AR1C3"
-        self.HEAVY2 = "AR1C4"
-        self.SANDWORM = "AR1C5"
-        self.TO_FARM = "AR2C3"
+        self.CLEANER1 = "AR1C3"
+        self.CLEANER2 = "AR1C4"
+        self.ONESHOTTER = "AR1C5"
+        self.FARMER = "AR2C3"
         self.heavy_start = False
         self.big_wasp_pos = None
 
@@ -39,55 +39,55 @@ class Farm():
 
     def _fight(self):
         if self.heavy_start:
-            self._fight_heavy_start()
+            self._fight_cleaner_start()
         else:
-            self._fight_sandworm_start()
+            self._fight_one_shot_start()
     
     def _collect_and_restart(self):
         game_utils.skip_battle_end(True)
 
-    def _fight_heavy_start(self):
-        self._attack_with_heavy()
+    def _fight_cleaner_start(self):
+        self._attack_with_cleaner()
         game_utils.wait_for_turn()
         self._attack_with_farmer()
         if game_utils.wait_for_turn_or_end_screen() == "TURN":
-            self._attack_with_sandworm()
+            self._attack_with_one_shotter()
 
-    def _fight_sandworm_start(self):
-        self._attack_with_sandworm()
+    def _fight_one_shot_start(self):
+        self._attack_with_one_shotter()
         game_utils.wait_for_turn()
-        self._attack_with_heavy()
+        self._attack_with_cleaner()
 
-    def _attack_with_heavy(self):
-        if (game_utils.is_unit_suppressed(self.HEAVY1)):
+    def _attack_with_cleaner(self):
+        if (game_utils.is_unit_suppressed(self.CLEANER1)):
             log.debug("Attacking with middle Heavy")
-            game_utils.click_long(self.HEAVY2)
+            game_utils.click_long(self.CLEANER2)
         else:
             log.debug("Attacking with side Heavy")
-            game_utils.click_long(self.HEAVY1)
+            game_utils.click_long(self.CLEANER1)
         game_utils.attack("ER1C3")
 
-    def _attack_with_sandworm(self):
+    def _attack_with_one_shotter(self):
         log.debug("Attacking with Sandworm")
-        game_utils.click_long(self.SANDWORM)
+        game_utils.click_long(self.ONESHOTTER)
         game_utils.attack(self.big_wasp_pos)
     
     def _attack_with_farmer(self):
         log.debug("Attacking with Farming Unit")
-        game_utils.click_long(self.TO_FARM)
+        game_utils.click_long(self.FARMER)
         game_utils.attack(self.big_wasp_pos)
 
     def run(self):
         """
         Board is set up the following way:
-        [-] [-] [H] [H] [S]
+        [-] [-] [C] [C] [O]
         [-] [-] [F] [-] [-]
             [-] [-] [-]
         
         Where 
-            - H is Heavy, 
-            - S is Sandworm Drill,
-            - F is the unit to be farmed with (attacks)
+            - C clears the board of enemies
+            - O one-shots the wasp warrior,
+            - F is the unit to be farmed with
         """
 
         os_utils.try_front_game()
@@ -112,4 +112,4 @@ def stop():
 if __name__ == "__main__":
     hotkey = pynput.keyboard.HotKey(pynput.keyboard.HotKey.parse("<ctrl>+m"), stop)
     with pynput.keyboard.Listener(on_press=hotkey.press, on_release=hotkey.release) as listener: # pyright: ignore [reportArgumentType]
-        Farm().run()
+        OneShot().run()
