@@ -207,6 +207,14 @@ def attack(pos):
     else:
         click(pos)
 
+def wait_for_fight():
+    wait_frames(10)
+    check = data_loader.context_checks["CanFight"]
+    assert isinstance(check, common.PixelCheck), f"Suppression check must be a `PixelCheck`"
+    while not os_utils.check_pixel(check):
+        os_utils.sleep(0.1)
+        log.debug("Waiting to fight")
+
 def fight():
     click_long("Fight")
 
@@ -225,9 +233,8 @@ def wait_for_loading_screen():
     check = data_loader.context_checks["Loadscreen"]
     assert isinstance(check, common.RectCheck), f"Loading Screen check must be a `RectCheck`"
     while os_utils.check_any_pixel_in_rect(check):
-        os_utils.sleep(0.5)
+        os_utils.sleep(0.1)
         log.debug("Waiting for loading screen")
-    os_utils.sleep(1.0)
 
 def is_my_turn():
     check = data_loader.context_checks["Turn"]
@@ -235,28 +242,25 @@ def is_my_turn():
     return os_utils.check_any_pixel_in_rect(check)
 
 def wait_for_turn():
-    os_utils.sleep(0.5)
     check = data_loader.context_checks["Turn"]
     assert isinstance(check, common.RectCheck), f"Turn check must be a `RectCheck`"
     while not os_utils.check_any_pixel_in_rect(check):
-        os_utils.sleep(0.5)
+        os_utils.sleep(0.1)
         log.debug("Waiting for turn")
 
 def wait_for_turn_or_end_screen():
-    os_utils.sleep(0.5)
-
     turnCheck = data_loader.context_checks["Turn"]
     assert isinstance(turnCheck, common.RectCheck), f"Turn check must be a `RectCheck`"
     endCheck = data_loader.context_checks["EndScreen"]
-    assert isinstance(endCheck, common.PixelCheck), f"Turn check must be a `RectCheck`"
+    assert isinstance(endCheck, common.PixelCheck), f"Turn check must be a `PixelCheck`"
 
     turn = os_utils.check_any_pixel_in_rect(turnCheck)
     end = os_utils.check_pixel(endCheck)
     while not turn and not end:
         turn = os_utils.check_any_pixel_in_rect(turnCheck)
         end = os_utils.check_pixel(endCheck)
-        os_utils.sleep(0.5)
-        log.debug("Waiting for turn")
+        os_utils.sleep(0.1)
+        log.debug("Waiting for end screen or turn")
     if turn:
         return "TURN"
     else:
@@ -272,7 +276,7 @@ def wait_for_end_screen():
     check = data_loader.context_checks["EndScreen"]
     assert isinstance(check, common.PixelCheck), f"End Screen check must be a `PixelCheck`"
     while not os_utils.check_pixel(check):
-        os_utils.sleep(0.5)
+        os_utils.sleep(0.1)
         log.debug("Waiting for end screen")
 
 def get_input_priviliges():
