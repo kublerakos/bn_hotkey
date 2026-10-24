@@ -114,6 +114,7 @@ def stop():
     raise KeyboardInterrupt
 
 if __name__ == "__main__":
+    game_utils.get_input_priviliges()
     hotkey = pynput.keyboard.HotKey(pynput.keyboard.HotKey.parse("<ctrl>+m"), stop)
     try:
         with pynput.keyboard.Listener(on_press=hotkey.press, on_release=hotkey.release) as listener: # pyright: ignore [reportArgumentType]
