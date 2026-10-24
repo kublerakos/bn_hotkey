@@ -78,7 +78,6 @@ def loop_until_game_end():
         os_utils.sleep(5)
 
 def main():
-    global threads
     if len(sys.argv) == 2:
         log.setLevel(sys.argv[1])
     else:
@@ -88,14 +87,16 @@ def main():
         exit(0)
     init()
     os_utils.init_screencast()
+    game_utils.get_input_priviliges()
     try:
         with keyboard.Listener(on_press=on_press, on_release=on_release) as listener:
-            game_utils.get_input_priviliges()
             os_utils.try_front_game()
             listener.join()
-    except:
+    except ConnectionClosedError:
         pass
-    log.info("Hotkey shutting down.")
+    finally:
+        os_utils.stop_screencast()
+        log.info("Hotkey shutting down.")
         
 
 if __name__ == "__main__":

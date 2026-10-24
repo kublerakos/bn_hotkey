@@ -6,12 +6,16 @@ import os_utils
 actions = {}
 
 def _requires_active_game(f):
-    def wrap(*args, **kwargs):
+    def check_for_active_game(*args, **kwargs):
         if os_utils.is_game_active():
             f(*args, **kwargs)
         else:
-            log.info("Game window was not active on hotkey activate, skipping action")
-    return wrap
+            if os_utils.is_game_running():
+                log.info("Game window was not active on hotkey activate, skipping action")
+            else:
+                log.info("Game is not running, terminating hotkey")
+                raise KeyboardInterrupt
+    return check_for_active_game
 
 @_requires_active_game
 def retreat():
