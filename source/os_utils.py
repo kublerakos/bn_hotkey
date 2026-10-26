@@ -105,10 +105,9 @@ def system_command(cmd):
     log.debug(f"System command '{" ".join(cmd)}' exited with '{proc.returncode}' and with output '{out}'")
     return (proc.returncode, out)
 
-def active_window_title():
+def active_window():
     _, window = system_command(["kdotool", "getactivewindow"])
-    _, title = system_command(["kdotool", "getwindowname", window])
-    return title
+    return window
 
 def window_exists(name):
     ret, _ = system_command(["kdotool", "search", "--name", name])
@@ -149,13 +148,13 @@ def get_game_window():
     return _GAME_WINDOW
 
 def front_window(window):
-    retcode, output = system_command(["kdotool", "windowactivate", window])
+    _, _ = system_command(["kdotool", "windowactivate", window])
 
 def try_front_game():
-    retcode, output = system_command(["kdotool", "windowactivate", get_game_window()])
+    _, _ = system_command(["kdotool", "windowactivate", get_game_window()])
 
 def is_game_active():
-    return active_window_title() == "Battle Nations"
+    return active_window() == _GAME_WINDOW
 
 def is_game_running():
     global _GAME_PROCESS
@@ -170,11 +169,13 @@ def set_display_config():
     global _DISPLAY_CONFIG
     retcode, output = system_command(["kscreen-doctor", "-j"])
     _DISPLAY_CONFIG = json.loads(output)
+    if retcode != 0:
+        log.warning("Failed to fetch display configuration")
 
 def get_display_config():
     if _DISPLAY_CONFIG is None:
         set_display_config()
-    assert(_DISPLAY_CONFIG is not None)
+    assert _DISPLAY_CONFIG is not None, "Failed to load json output"
     return _DISPLAY_CONFIG
 
 def get_window_size():

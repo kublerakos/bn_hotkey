@@ -25,7 +25,6 @@ log.addHandler(_console_handler)
 def set_debug():
     log.setLevel(logging.DEBUG)
 
-
 def set_info():
     log.setLevel(logging.INFO)
 
