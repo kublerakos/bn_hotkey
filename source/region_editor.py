@@ -17,7 +17,7 @@ from PySide6.QtWidgets import (
 
 import common
 import data_loader
-from os_utils import get_region_coord
+from os_utils import get_region_from_game
 import sys
 
 class RegionWindow(QMainWindow):
@@ -93,7 +93,7 @@ class RegionWindow(QMainWindow):
         self.update_table()
 
     def edit_region(self, row: int):
-        raw_region = get_region_coord()
+        raw_region = get_region_from_game()
         new_region = common.JSONDecoder.decode(raw_region)
         self.positions[row] = (self.positions[row][0], new_region)
         self.update_table()

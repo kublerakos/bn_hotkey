@@ -199,7 +199,7 @@ def validate_json(schemapath, jsoninstance):
 def to_clipboard(string):
     system_command(["wl-copy", string])
 
-def get_region_coord():
+def get_region_from_game():
     window = get_active_window()
     try_front_game()
     ret, out = system_command(["slurp", "-f", r'{"x": %x, "y": %y, "w": %w, "h": %h}'])
@@ -219,12 +219,15 @@ def get_mouse_position():
     assert len(position) == 2
     return position
 
-def get_pixel_coord(**kwargs):
+def get_pixel_from_game(**kwargs):
+    window = active_window()
+    try_front_game()
     color = color_picker.picker.request_pixel_color()
     if color is None:
         log.error("dbus reply did not contain a valid color")
         assert False, "dbus reply did not contain a valid color"
     pos = get_mouse_position()
+    front_window(window)
     return Position(*pos), Color(*color)
 
 def from_scaled(data: int | tuple | List[int]):

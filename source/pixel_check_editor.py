@@ -22,7 +22,7 @@ from PySide6.QtWidgets import (
 
 import common
 import data_loader
-from os_utils import get_pixel_coord, get_region_coord
+from os_utils import get_pixel_from_game, get_region_from_game
 from log import log, set_debug
 
 # --- Model ---
@@ -247,7 +247,7 @@ class PixelCheckWindow(QMainWindow):
         self.refresh_cell_widgets()
 
     def edit_pixel(self, row: int):
-        pos, color = get_pixel_coord()
+        pos, color = get_pixel_from_game()
         
         name, check = self.model.checks[row]
         tolerance = check.tolerance if check else common.Color(5,5,5)
@@ -256,7 +256,7 @@ class PixelCheckWindow(QMainWindow):
         self.refresh_cell_widgets()
 
     def edit_region(self, row: int):
-        raw_rect = get_region_coord()
+        raw_rect = get_region_from_game()
         rect = common.Rect.from_dict(raw_rect)
         
         name, check = self.model.checks[row]
