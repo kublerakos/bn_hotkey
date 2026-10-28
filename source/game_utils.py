@@ -84,9 +84,10 @@ def smooth_set_pos(pos, max_distance = 25):
         curr_pos = get_pos()
 
 def _get_crosshair():
-    places = [
+    places = [ # Bottom left wide part of Crosshair
         data_loader.context_checks["CrosshairMiddle"],
         data_loader.context_checks["CrosshairFront"],
+        data_loader.context_checks["CrosshairBack"],
     ]
     for item in places:
         assert(isinstance(item, common.PixelCheck))
