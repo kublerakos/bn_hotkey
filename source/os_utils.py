@@ -1,10 +1,8 @@
 from logging import DEBUG
 from os import X_OK
-from re import S
 import subprocess
-from threading import Thread
 import threading
-from typing import List, Tuple
+from typing import List
 from log import log
 import json
 import re
@@ -112,7 +110,7 @@ def active_window():
 
 def window_exists(name):
     ret, _ = system_command(["kdotool", "search", "--name", name])
-    if ret == 1:
+    if ret != 0:
         return False
     else:
         return True
@@ -250,10 +248,10 @@ def to_scaled(data: int | tuple | list):
 def set_target_process(name):
     global _GAME_PROCESS
     ret, out = system_command(["pgrep", "-f", "-n", name])
-    if ret == 0:
-        _GAME_PROCESS = int(out)
-    else:
+    if ret != 0:
         _GAME_PROCESS = None
+    else:
+        _GAME_PROCESS = int(out)
 
 _DISPLAY_CONFIG = get_display_config()
 
