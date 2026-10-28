@@ -247,9 +247,7 @@ class PixelCheckWindow(QMainWindow):
         self.refresh_cell_widgets()
 
     def edit_pixel(self, row: int):
-        raw_pos, raw_color = get_pixel_coord(color=True)
-        pos = common.Position.from_dict(raw_pos)
-        color = common.Color(*raw_color)
+        pos, color = get_pixel_coord()
         
         name, check = self.model.checks[row]
         tolerance = check.tolerance if check else common.Color(5,5,5)

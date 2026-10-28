@@ -7,11 +7,12 @@ import threading
 from typing import List, Tuple
 from log import log
 import json
+import re
 from pathlib import Path
 from common import *
 import time
 import screencast
-import screenshot
+import color_picker
 
 WS_ROOT = Path(__file__).parent.parent
 _DISPLAY_CONFIG = None
@@ -207,26 +208,26 @@ def get_region_coord():
     front_window(window)
     return dict(json.loads(out))
 
+def get_mouse_position():
+    ret, out = system_command(["kdotool", "getmouselocation"])
+    if ret != 0:
+        log.warning("kdotool did not return successfully!")
+        assert False, "kdotool did not return successfully!"
+    matches = re.match(r"x:(\d+) y:(\d+)", out)
+    if matches is None:
+        log.warning(f"kdotool returned unkown output: {out}")
+        assert False, f"kdotool returned unkown output {out}"
+    position = tuple(int(i) for i in matches.groups())
+    assert len(position) == 2
+    return position
+
 def get_pixel_coord(**kwargs):
-    window = get_active_window()
-    try_front_game()
-    ret, out = system_command(["slurp", "-p", "-f", r'{"x": %x, "y": %y}'])
-    ret = dict(json.loads(out))
-    if not kwargs["color"]:
-        return ret
-    sleep(0.1)
-    img = screenshot.shotter.request_screenshot()
-    front_window(window)
-    if img is None:
-        log.critical("No screen captured")
-        raise ValueError("No screen captured")
-    pos = from_scaled(list(ret.values()))
-    assert isinstance(pos, tuple), f"Position is not a tuple but a `{type(pos)}`"
-    pixel = img.getpixel(list(pos))
-    if pixel is None or isinstance(pixel, (int, float)):
-        log.critical(f"Pixel {pixel} not found")
-        raise ValueError(f"Pixel {pixel} not found")
-    return (ret, pixel)
+    color = color_picker.picker.request_pixel_color()
+    if color is None:
+        log.error("dbus reply did not contain a valid color")
+        assert False, "dbus reply did not contain a valid color"
+    pos = get_mouse_position()
+    return Position(*pos), Color(*color)
 
 def from_scaled(data: int | tuple | List[int]):
     if isinstance(data, int):
