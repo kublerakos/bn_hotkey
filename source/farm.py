@@ -1,18 +1,24 @@
+import time
 import pynput
+import argparse
 import data_loader, game_utils, os_utils
 from common import RectCheck
 from log import log
 from Xlib.error import ConnectionClosedError
 
 class OneShot():
-    def __init__(self) -> None:
+    def __init__(self, **kwargs) -> None:
         data_loader.load_all()
         self.CLEANER1 = "AR1C3"
         self.CLEANER2 = "AR1C4"
         self.ONESHOTTER = "AR1C1" # To not block vision
         self.FARMER = "AR2C3"
-        self.heavy_start = False
+        self._stop = False
+        self.cleaner_start = False
         self.big_wasp_pos = None
+        self.cleaner_attack = kwargs["cleaner"]
+        self.farmer_attack = kwargs["farmer"]
+        self.oneshot_attack = kwargs["oneshot"]
 
     def _start_battle(self):
         game_utils.fight()
@@ -30,16 +36,16 @@ class OneShot():
                 assert isinstance(check, RectCheck), f"Wasp Check must be a `RectCheck`"
                 if os_utils.check_any_pixel_in_rect(check):
                     log.debug("Found striker behind it")
-                    self.heavy_start = False
+                    self.cleaner_start = False
                 else:
                     log.debug("No Striker behind it")
-                    self.heavy_start = True
+                    self.cleaner_start = True
                 break
         if not found:
             log.error("Could not find Wasp Warrior, aborting Farm")
 
     def _fight(self):
-        if self.heavy_start:
+        if self.cleaner_start:
             self._fight_cleaner_start()
         else:
             self._fight_one_shot_start()
@@ -66,25 +72,31 @@ class OneShot():
         else:
             log.info("Attacking with left Cleaner")
             game_utils.click_long(self.CLEANER1)
+        game_utils.select_ability(self.cleaner_attack)
         game_utils.attack("ER1C3")
         os_utils.sleep(0.5) # Safe to sleep after attacking because of animation
 
     def _attack_with_one_shotter(self):
         log.info("Attacking with One-shotter")
         game_utils.click_long(self.ONESHOTTER)
+        game_utils.select_ability(self.oneshot_attack)
         game_utils.attack(self.big_wasp_pos)
         os_utils.sleep(0.5) # Safe to sleep after attacking because of animation
     
     def _attack_with_farmer(self):
         log.info("Attacking with Farming Unit")
         game_utils.click_long(self.FARMER)
+        game_utils.select_ability(self.farmer_attack)
         game_utils.attack(self.big_wasp_pos)
         os_utils.sleep(0.5) # Safe to sleep after attacking because of animation
+
+    def stop(self):
+        self._stop = True
 
     def run(self):
         """
         Board is set up the following way:
-        [-] [-] [C] [C] [O]
+        [O] [-] [C] [C] [-]
         [-] [-] [F] [-] [-]
             [-] [-] [-]
         
@@ -93,14 +105,12 @@ class OneShot():
             - O one-shots the wasp warrior,
             - F is the unit to be farmed with
         """
-
-        os_utils.try_front_game()
-        os_utils.init_screencast()
         log.setLevel("DEBUG")
 
         os_utils.sleep(3)
 
-        while True:
+        self.counter = 0
+        while not self._stop:
             self._inspect_battlefield()
             self._start_battle()
             game_utils.wait_for_turn()
@@ -108,16 +118,56 @@ class OneShot():
             game_utils.wait_for_end_screen()
             self._collect_and_restart()
             game_utils.wait_for_fight()
+            self.counter += 1
+        return self.counter
 
-def stop():
+def stop(farm):
+    farm.stop()
     os_utils.stop_screencast()
-    raise KeyboardInterrupt
+
+def parse_arguments():
+    parser = argparse.ArgumentParser()
+
+    parser.add_argument(
+        "-c", "--cleaner",
+        help="The ability slot the cleaner attacks with",
+        choices=[1,2,3],
+        type=int,
+        default=1
+    )
+    parser.add_argument(
+        "-f", "--farmer", 
+        help="The ability slot the farmer attacks with",
+        choices=[1,2,3],
+        type=int,
+        default=1
+    )
+    parser.add_argument(
+        "-o", "--oneshot",
+        help="The ability slot the one-shotter attacks with",
+        choices=[1,2,3],
+        type=int,
+        default=1
+    )
+
+    return parser.parse_args()
 
 if __name__ == "__main__":
+    args = parse_arguments()
+    os_utils.try_front_game()
+    os_utils.init_screencast()
     game_utils.get_input_priviliges()
-    hotkey = pynput.keyboard.HotKey(pynput.keyboard.HotKey.parse("<ctrl>+m"), stop)
+    start = time.time()
+    farm = OneShot(cleaner=args.cleaner, farmer=args.farmer, oneshot=args.oneshot)
+    hotkey = pynput.keyboard.HotKey(pynput.keyboard.HotKey.parse("<ctrl>+m"), lambda: stop(farm))
     try:
         with pynput.keyboard.Listener(on_press=hotkey.press, on_release=hotkey.release) as listener: # pyright: ignore [reportArgumentType]
-            OneShot().run()
-    except ConnectionClosedError:
+            battles_fought = farm.run()
+            log.info(
+                f"Farming finished, stats:\n" +
+                f">>> Battles: {battles_fought}\n" +
+                f">>> Time: {time.time() - start:.4f}s\n" +
+                f">>> SP earned: {battles_fought * 476}"
+            )
+    except ConnectionClosedError: # Side effect of terminating the keyboard Listener forcefully
         pass
