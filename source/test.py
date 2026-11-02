@@ -1,4 +1,3 @@
-from threading import Thread
 from time import sleep
 from log import log
 import game_utils, os_utils, data_loader
@@ -15,7 +14,6 @@ def main():
     window = os_utils.get_active_window()
     os_utils.try_front_game()
     os_utils.init_screencast()
-    sleep(3)
 
     # game_utils.move_pos((100, 100))
     test()
@@ -23,7 +21,6 @@ def main():
     sleep(1)
     os_utils.stop_screencast()
     os_utils.front_window(window)
-
 
 if __name__ == "__main__":
     main()

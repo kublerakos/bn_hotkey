@@ -1,3 +1,4 @@
+import threading
 import dbus
 import dbus.mainloop.glib
 import secrets
@@ -18,7 +19,7 @@ from gi.repository import Gst # pyright: ignore[reportAttributeAccessIssue]
 class ScreenCaster:
     SUCCESS = 0
 
-    def __init__(self):
+    def __init__(self, ready: threading.Event):
         dbus.mainloop.glib.DBusGMainLoop(set_as_default=True)
         Gst.init(None)
 
@@ -40,6 +41,8 @@ class ScreenCaster:
         self.pipeline = None
         self.appsink = None
         self.last_frame = None
+
+        self.ready = ready
 
     def _wait_for_request(self, request_path):
         request = self.bus.get_object(
@@ -190,6 +193,7 @@ class ScreenCaster:
             ).reshape(height, width, 4)
 
             self.last_frame = frame.copy()
+            self.ready.set()
 
         finally:
             buffer.unmap(mapinfo)
@@ -202,9 +206,9 @@ class ScreenCaster:
         return self.last_frame
 
 sc = None
-def init():
+def init(ready: threading.Event):
     global sc
-    sc = ScreenCaster()
+    sc = ScreenCaster(ready)
 
     log.info("Screencast started")
     sc.run()

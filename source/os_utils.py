@@ -263,12 +263,16 @@ def init_screencast():
     global _SCREEN_CAST_THREAD
 
     if _SCREEN_CAST_THREAD == None:
+        is_ready = threading.Event()
         _SCREEN_CAST_THREAD = threading.Thread(
             target=screencast.init,
+            args=[is_ready],
             daemon=True
         )
         _SCREEN_CAST_THREAD.start()
         log.info("Screencast thread started")
+        is_ready.wait()
+        log.info("Screencast is ready")
     else:
         log.warning("Trying to launch two screencast instances")
     
