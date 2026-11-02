@@ -45,7 +45,7 @@ def load():
     parse_keybinds()
     log.debug(f"{len([i for i in hotkeys if i is not None])} hotkeys available")
 
-def init():
+def init_hotkeys():
     global reload_hotkey
     nhotkeys.extend([
         keyboard.HotKey(keyboard.HotKey.parse("<ctrl>+r"), load),
@@ -85,7 +85,7 @@ def main():
     if not os_utils.is_game_running():
         log.critical("Game is not running! Please start the game before the hotkeys!")
         exit(0)
-    init()
+    init_hotkeys()
     os_utils.init_screencast()
     game_utils.get_input_priviliges()
     try:
@@ -97,7 +97,6 @@ def main():
     finally:
         os_utils.stop_screencast()
         log.info("Hotkey shutting down.")
-        
 
 if __name__ == "__main__":
     main()
