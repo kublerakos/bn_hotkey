@@ -1,5 +1,19 @@
 import logging
+import os
 from logging import DEBUG, INFO, WARNING, ERROR, CRITICAL
+
+# ── Derive log file from the main entry-point script name ────────────
+if "__main__" in __import__("sys").modules:
+    _mf = getattr(__import__("sys").modules["__main__"], "__file__", None)
+    if _mf:
+        _main_name = os.path.splitext(os.path.basename(_mf))[0]
+
+# Resolve base directory (parent of `source/`)
+_script_dir = os.path.dirname(os.path.abspath(__file__))
+_base_dir = os.path.dirname(_script_dir)
+
+_log_dir = os.path.join(_base_dir, "logs")
+os.makedirs(_log_dir, exist_ok=True)
 
 # Create a logger instance
 log = logging.getLogger("my_logger")
@@ -21,6 +35,14 @@ _console_handler.setFormatter(formatter)
 
 # Attach handler to logger
 log.addHandler(_console_handler)
+
+# ── File handler ─────────────────────────────────────────────────────
+_log_name = _main_name if "_main_name" in dir() else "bn_hotkey" # pyright: ignore[reportPossiblyUnboundVariable]
+_log_file = os.path.join(_log_dir, f"{_log_name}.log")
+
+_file_handler = logging.FileHandler(_log_file)
+_file_handler.setFormatter(formatter)
+log.addHandler(_file_handler)
 
 def set_debug():
     log.setLevel(logging.DEBUG)
