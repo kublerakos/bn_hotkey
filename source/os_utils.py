@@ -137,7 +137,7 @@ def get_active_window():
 
 def set_game_window():
     global _GAME_WINDOW
-    retcode, output = system_command(["kdotool", "search", "Battle Nation"])
+    retcode, output = system_command(["kdotool", "search", "^Battle Nations$"])
     _GAME_WINDOW = output
 
 def get_game_window():
