@@ -1,4 +1,5 @@
 import dataclasses
+from datetime import timedelta
 from typing import Dict
 from log import log, log_func
 from time import time_ns
@@ -243,6 +244,9 @@ JSONDecoder.register_type(Rect.is_rect, Rect.from_dict)
 JSONDecoder.register_type(PixelCheck.is_pixel_check, PixelCheck.from_dict)
 JSONDecoder.register_type(RectCheck.is_rect_check, RectCheck.from_dict)
 JSONDecoder.register_type(Position.is_position, Position.from_dict)
+
+def as_time(time: float):
+    return str(timedelta(seconds=time))
 
 def time_it(func):
     def time_it_wrap(*args, **kwargs):
