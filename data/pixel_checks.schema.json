@@ -24,7 +24,7 @@
         ],
         "additionalProperties": false
       },
-      "region": {
+      "rect": {
         "type": "object",
         "properties": {
           "x": {
