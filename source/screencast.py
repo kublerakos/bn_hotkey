@@ -20,6 +20,7 @@ class ScreenCaster:
     SUCCESS = 0
 
     def __init__(self, ready: threading.Event):
+        log.info("ScreenCaster initializing...")
         dbus.mainloop.glib.DBusGMainLoop(set_as_default=True)
         Gst.init(None)
 
@@ -41,8 +42,10 @@ class ScreenCaster:
         self.pipeline = None
         self.appsink = None
         self.last_frame = None
+        self.frame_count = 0
 
         self.ready = ready
+        log.debug("ScreenCaster constructor complete")
 
     def _wait_for_request(self, request_path):
         request = self.bus.get_object(
@@ -58,7 +61,12 @@ class ScreenCaster:
         iface.connect_to_signal("Response", self._on_response)
 
         self.response = None
-        self.loop.run()
+        log.debug(f"Waiting for response from {request_path}")
+        try:
+            self.loop.run()
+        except Exception as exc:
+            log.error(f"Loop interrupted while waiting for {request_path}: {exc}")
+            raise
 
         return self.response
 
@@ -77,9 +85,11 @@ class ScreenCaster:
         response, results = self._wait_for_request(request) # pyright: ignore[reportGeneralTypeIssues]
 
         if response != self.SUCCESS:
+            log.error(f"Session creation failed: response code {response}")
             return False
 
         self.session = results["session_handle"]
+        log.info(f"ScreenCast session created (handle: {self.session})")
         return True
 
     def run(self):
@@ -92,6 +102,7 @@ class ScreenCaster:
         if self.start() is None:
             raise RuntimeError("Start failed")
 
+        log.info("ScreenCaster loop started, capturing frames")
         self.loop.run()
 
     def select_sources(self):
@@ -103,8 +114,10 @@ class ScreenCaster:
             }
         )
 
-        response, results = self._wait_for_request(request) # pyright: ignore[reportGeneralTypeIssues]
-        return response == self.SUCCESS
+        response, results = self._wait_for_request(request)  # pyright: ignore[reportGeneralTypeIssues]
+        ok = response == self.SUCCESS
+        log.debug(f"SelectSources returned {'success' if ok else f'failure (code {response})'}")
+        return ok
 
     def start(self):
         request = self.portal.Start(
@@ -113,23 +126,23 @@ class ScreenCaster:
             {}
         )
 
-        response, results = self._wait_for_request(request) # pyright: ignore[reportGeneralTypeIssues]
+        response, results = self._wait_for_request(request)  # pyright: ignore[reportGeneralTypeIssues]
 
         if response != self.SUCCESS:
+            log.error(f"ScreenCast Start failed: response code {response}")
             return None
 
         self.streams = results["streams"]
-
         node_id = int(self.streams[0][0])
-
+        log.info(f"Starting PipeWire capture on node {node_id}")
         self._start_pipewire(node_id)
-
         return self.streams
-    
+
     def stop(self):
         if self.pipeline is not None:
             self.pipeline.set_state(Gst.State.NULL)
             self.pipeline = None
+            log.debug("Pipeline state set to NULL")
 
         if self.loop.is_running():
             self.loop.quit()
@@ -137,9 +150,9 @@ class ScreenCaster:
         if self.session is not None:
             try:
                 self.portal.Close(self.session)
+                log.debug(f"Session {self.session} closed")
             except Exception:
                 pass
-
             self.session = None
 
     def _start_pipewire(self, node_id):
@@ -166,9 +179,10 @@ class ScreenCaster:
 
         self.pipeline = pipeline
         self.appsink = sink
+        log.debug(f"PipeWire pipeline started (node {node_id})")
 
     def _on_new_sample(self, sink):
-        start = time.time()
+        # frame_start = time.time()
         sample = sink.emit("pull-sample")
 
         if sample is None:
@@ -193,42 +207,50 @@ class ScreenCaster:
             ).reshape(height, width, 4)
 
             self.last_frame = frame.copy()
+            self.frame_count += 1
             self.ready.set()
 
         finally:
             buffer.unmap(mapinfo)
 
-        end = time.time()
-        # log.debug(f"Frame time: {end - start}")
+        # elapsed = time.time() - frame_start
+        # log.debug(f"Frame #{self.frame_count} captured in {elapsed * 1000:.1f} ms ({width}x{height})")
         return Gst.FlowReturn.OK
 
     def get_last_frame(self):
         return self.last_frame
 
+
 sc = None
+
+
 def init(ready: threading.Event):
     global sc
-    sc = ScreenCaster(ready)
 
-    log.info("Screencast started")
+    sc = ScreenCaster(ready)
+    log.info("ScreenCast initialized and ready, capturing frames")
     sc.run()
 
+
 def stop():
+    log.info("ScreenCast termination initiated...")
     global sc
     if sc is not None:
         sc.stop()
         sc = None
-        log.info("Screencast stopped")
+        log.info("ScreenCast stopped")
+    else:
+        log.debug("ScreenCast was already None, nothing to stop")
+
 
 def get_last_frame():
-    global sc
     if sc is None:
-        log.warning("ScreenCaster is not initalised")
+        log.warning("ScreenCaster is not initialized")
         return None
-    
+
     imgbytes = sc.get_last_frame()
     if imgbytes is None:
-        log.warning("Something went wrong during capture, no image created")
+        log.warning("No image captured yet (still waiting for first frame)")
         return None
 
     return Image.fromarray(imgbytes).convert("RGB")

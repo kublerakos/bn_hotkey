@@ -1,9 +1,10 @@
-from pynput import mouse
+from contextlib import contextmanager
 from log import log
-import game_utils  
+import game_utils
 import os_utils
 
 actions = {}
+
 
 def _requires_active_game(f):
     def check_for_active_game(*args, **kwargs):
@@ -17,47 +18,67 @@ def _requires_active_game(f):
                 raise KeyboardInterrupt
     return check_for_active_game
 
+
+def _log_action(name):
+    """Context manager that logs the start and completion of a named action."""
+    @contextmanager
+    def log_action():
+        log.debug(f"--- {name} START ---")
+        try:
+            yield
+        finally:
+            log.debug(f"--- {name} END ---")
+    return log_action
+
+
 @_requires_active_game
 def retreat():
-    game_utils.click("Retreat1")
-    game_utils.wait_frames(50)
-    game_utils.click_and_back("Retreat1")
-    log.info("Retreating")
+    with _log_action("Retreat")():
+        game_utils.click("Retreat1")
+        game_utils.wait_frames(50)
+        game_utils.click_and_back("Retreat1")
+
 
 @_requires_active_game
 def pass_turn():
-    game_utils.click_and_back("Pass")
-    log.info("Passing turn")
+    with _log_action("Pass Turn")():
+        game_utils.click_and_back("Pass")
+
 
 @_requires_active_game
 def target_with_ability_1():
-    game_utils.select_ability(1)
-    game_utils.try_set_to_crosshair()
-    log.info("Targeting with ability 1")
+    with _log_action("Target ability 1")():
+        game_utils.select_ability(1)
+        game_utils.try_set_to_crosshair()
+
 
 @_requires_active_game
 def target_with_ability_2():
-    game_utils.select_ability(2)
-    game_utils.try_set_to_crosshair()
-    log.info("Targeting with ability 2")
+    with _log_action("Target ability 2")():
+        game_utils.select_ability(2)
+        game_utils.try_set_to_crosshair()
+
 
 @_requires_active_game
 def target_with_ability_3():
-    game_utils.select_ability(3)
-    game_utils.try_set_to_crosshair()
-    log.info("Targeting with ability 3")
+    with _log_action("Target ability 3")():
+        game_utils.select_ability(3)
+        game_utils.try_set_to_crosshair()
+
 
 @_requires_active_game
 def skip_battle_end():
-    game_utils.skip_battle_end()
-    log.info("Skipping battle end screen")
+    with _log_action("Skip battle end")():
+        game_utils.skip_battle_end()
+
 
 @_requires_active_game
 def start_fight():
-    prev = game_utils.get_pos()
-    game_utils.fight()
-    game_utils.set_pos(prev)
-    log.info("Starting fight")
+    with _log_action("Start fight")():
+        prev = game_utils.get_pos()
+        game_utils.fight()
+        game_utils.set_pos(prev)
+
 
 local_scope = locals().copy()
 for name, function in local_scope.items():

@@ -2,6 +2,17 @@ import logging
 import os
 from logging import DEBUG, INFO, WARNING, ERROR, CRITICAL
 
+
+# ── Module-scoped log helper ────────────────────────────────────────
+# def make_logger(name: str | None = None) -> logging.Logger:
+#     """Return a module-level log.  If ``name`` is None, returns the
+#     global ``log`` instance used by existing code."""
+#     if name is None:
+#         return log
+#     return logging.getLogger(f"bn_hotkey.{name}")
+
+
+
 # ── Derive log file from the main entry-point script name ────────────
 if "__main__" in __import__("sys").modules:
     _mf = getattr(__import__("sys").modules["__main__"], "__file__", None)
@@ -15,14 +26,11 @@ _base_dir = os.path.dirname(_script_dir)
 _log_dir = os.path.join(_base_dir, "logs")
 os.makedirs(_log_dir, exist_ok=True)
 
-# Create a logger instance
+# Create a log instance
 log = logging.getLogger("my_logger")
 
 # Set the minimum level of messages to log
 log.setLevel(logging.INFO)
-
-# Create a console handler (prints to stdout)
-_console_handler = logging.StreamHandler()
 
 # Define a formatter that includes time
 formatter = logging.Formatter(
@@ -30,51 +38,70 @@ formatter = logging.Formatter(
     datefmt="%H:%M:%S"
 )
 
-# Attach formatter to handler
-_console_handler.setFormatter(formatter)
+# Prevent duplicate console handlers on reimport
+if not log.handlers:
+    # Create a console handler (prints to stdout)
+    _console_handler = logging.StreamHandler()
+    _console_handler.addFilter(lambda record: record.levelno >= logging.DEBUG)
 
-# Attach handler to logger
-log.addHandler(_console_handler)
+    # Attach formatter to handler
+    _console_handler.setFormatter(formatter)
+    log.addHandler(_console_handler)
 
 # ── File handler ─────────────────────────────────────────────────────
-_log_name = _main_name if "_main_name" in dir() else "bn_hotkey" # pyright: ignore[reportPossiblyUnboundVariable]
+_log_name = _main_name if "_main_name" in dir() else "bn_hotkey"  # pyright: ignore[reportPossiblyUnboundVariable]
 _log_file = os.path.join(_log_dir, f"{_log_name}.log")
 
-_file_handler = logging.FileHandler(_log_file)
+_file_handler = logging.FileHandler(_log_file, mode="w")
 _file_handler.setFormatter(formatter)
 log.addHandler(_file_handler)
 
+
 def set_debug():
-    log.setLevel(logging.DEBUG)
+    log.setLevel(DEBUG)
+
 
 def set_info():
-    log.setLevel(logging.INFO)
+    log.setLevel(INFO)
+
 
 def set_warning():
-    log.setLevel(logging.WARNING)
+    log.setLevel(WARNING)
+
 
 def set_error():
-    log.setLevel(logging.ERROR)
+    log.setLevel(ERROR)
+
 
 def set_critical():
-    log.setLevel(logging.CRITICAL)
+    log.setLevel(CRITICAL)
+
 
 def log_func(func):
-    def wrap_with_log(*args, **kwargs):
-        if (len(args) > 0):
+    """Log function entry args and return value at DEBUG level.
+
+    Unlike the previous no-op implementation this version:
+      - Logs all positional + keyword argument values on entry.
+      - Logs the return value on exit (if not None or not a generator).
+    """
+    def log_function(*args, **kwargs):
+        if args:
             arg_values = str(args[0])
             for arg in args[1:]:
                 arg_values += f", {arg}"
             for key, value in kwargs.items():
                 arg_values += f", {key}={value}"
-        elif (len(kwargs) > 0):
-            arg_values = ""
-            for key, value in kwargs.items():
-                arg_values += f"{key}={value}, "
-            arg_values = arg_values[:-2]
+        elif kwargs:
+            arg_values = ", ".join(f"{k}={v}" for k, v in kwargs.items())
         else:
             arg_values = ""
-        # log.debug(f"Called {func.__name__}({arg_values})")
+
+        log.debug(f"-> {func.__name__}({arg_values})")
         ret = func(*args, **kwargs)
+        # Skip logging generators; keep output concise
+        if not isinstance(ret, type((x for x in ()))):
+            log.debug(f"<- {func.__name__} returned: {ret}")
         return ret
-    return wrap_with_log
+
+    return log_function
+
