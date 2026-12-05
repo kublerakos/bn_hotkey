@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
+# TODO import atexit
 import sys
+import argparse
 
-from log import log, set_critical, set_debug, set_error, set_info, set_warning
+from log import log, set_level
 from Xlib.error import ConnectionClosedError
 from actions import actions
 import data_loader
@@ -86,12 +88,21 @@ def loop_until_game_end():
         os_utils.sleep(5)
 
 
+def parse_arguments():
+    parser = argparse.ArgumentParser()
+    
+    parser.add_argument("-l", "--log-level", type=str, dest="log", 
+        choices=["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"], 
+        help="Set the log level of the program, logs can be found `./logs/hotkey.log`",
+        default="DEBUG"
+    )
+
+    return parser.parse_args()
+
+
 def main():
-    if len(sys.argv) == 2:
-        set_debug()
-        log.info(f"Logging level overridden to '{sys.argv[1]}'")
-    else:
-        set_debug()
+    args = parse_arguments()
+    set_level(args.log)
 
     if not os_utils.is_game_running():
         log.critical("Game is not running! Please start the game before the hotkeys!")

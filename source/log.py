@@ -57,23 +57,27 @@ _file_handler.setFormatter(formatter)
 log.addHandler(_file_handler)
 
 
-def set_debug():
+def set_level(level: str) -> None:
+    log.setLevel(level)
+
+
+def set_debug() -> None:
     log.setLevel(DEBUG)
 
 
-def set_info():
+def set_info() -> None:
     log.setLevel(INFO)
 
 
-def set_warning():
+def set_warning() -> None:
     log.setLevel(WARNING)
 
 
-def set_error():
+def set_error() -> None:
     log.setLevel(ERROR)
 
 
-def set_critical():
+def set_critical() -> None:
     log.setLevel(CRITICAL)
 
 
