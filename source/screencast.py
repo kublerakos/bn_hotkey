@@ -128,8 +128,11 @@ class ScreenCaster:
 
         response, results = self._wait_for_request(request)  # pyright: ignore[reportGeneralTypeIssues]
 
-        if response != self.SUCCESS:
-            log.error(f"ScreenCast Start failed: response code {response}")
+        if response == 1:
+            log.error("User aborted ScreenCast selection")
+            return None
+        elif response != self.SUCCESS:
+            log.error(f"ScreenCast Start failed for unknown reason: response code {response}, result: {results}")
             return None
 
         self.streams = results["streams"]
