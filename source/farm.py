@@ -1,4 +1,5 @@
 import asyncio
+import sys
 import time
 import pynput
 import argparse
@@ -9,12 +10,14 @@ import data_loader
 import game_utils
 import os_utils
 from log import log
-from Xlib.error import ConnectionClosedError
+from farm_dialog import get_dialog_for_strategy
+
 
 
 # ─────────────────────────────────────────────
 #  Farm base class — extend with new strategies
 # ─────────────────────────────────────────────
+
 
 class Farm(ABC):
     """Base class for auto-farm strategies.
@@ -141,6 +144,31 @@ class Farm(ABC):
         game_utils.wait_for_fight()
 
 
+    # ── Dialog-based factory (hooked by strategy dialog) ──────────────
+
+    @classmethod
+    def from_dialog(cls):
+        """Create an instance by showing the strategy's dedicated config dialog.
+
+        The caller should use this instead of ``__init__`` when CLI arguments
+        were *not* supplied explicitly (no ``-c``, ``-f``, ``-o`` on the command
+        line).  The dialog is displayed, and values returned there are passed to
+        ``init_config(**values)``.
+
+        Returns ``None`` when no Qt framework is available or no dialog is
+        registered for this strategy class.
+        """
+
+        dlg = get_dialog_for_strategy(cls)
+        if dlg is None:
+            log.warning(
+                f"No dialog registered for strategy '{cls.__name__}'. "
+                f"Register it in farm_dialog._STRATEGY_DIALOGS."
+            )
+            return None
+        return cls(**dlg.get_config())  # type: ignore[operator]
+
+
 # ─────────────────────────────────────────────
 #  OneShot — example / reference strategy (migrates existing code)
 # ─────────────────────────────────────────────
@@ -234,25 +262,49 @@ class OneShot(Farm):
 
 def parse_arguments():
     parser = argparse.ArgumentParser(description="Battle Nations auto-farm")
-    parser.add_argument("-c", "--cleaner", default=1, type=int, choices=[1, 2, 3],
+    parser.add_argument("-c", "--cleaner", default=None, type=int, choices=[1, 2, 3],
                         help="Ability slot the cleaner attacks with")
-    parser.add_argument("-f", "--farmer", default=1, type=int, choices=[1, 2, 3],
+    parser.add_argument("-f", "--farmer", default=None, type=int, choices=[1, 2, 3],
                         help="Ability slot the farmer attacks with")
-    parser.add_argument("-o", "--oneshot", default=1, type=int, choices=[1, 2, 3],
+    parser.add_argument("-o", "--oneshot", default=None, type=int, choices=[1, 2, 3],
                         help="Ability slot the one-shotter attacks with")
     return parser.parse_args()
+
+
+# Track which option flags were on sys.argv _before_ parsing.
+# When none are set we show the config dialog; when any is set we use CLI values.
+_CLI_FLAG_NAMES = {"-c", "--cleaner", "-f", "--farmer", "-o", "--oneshot"}  # type: ignore[var-annotated]
+
+
+def _has_cli_flags() -> bool:
+    """Return True when at least one farm-specific flag is on the command line."""
+    return any(f in _CLI_FLAG_NAMES for f in sys.argv[1:])
 
 
 def main():
     args = parse_arguments()
     log.debug(f"Parsed arguments: {args}")
 
-    farm = OneShot(cleaner=args.cleaner, farmer=args.farmer, oneshot=args.oneshot)
+
+    # ── Dialog mode — let each instance pick its settings ─────────────
+    dlg = get_dialog_for_strategy(OneShot)
+    if dlg is not None:
+        farm = OneShot(**dlg.get_config())  # type: ignore[arg-type]
+        if farm is None:
+            log.warning("Configuration cancelled or no Qt available")
+            return
+    else:
+        log.error(
+            "No config dialog registered for 'OneShot'. "
+            "Register it in farm_dialog._STRATEGY_DIALOGS or pass CLI flags."
+        )
+        return
+
     hotkey = pynput.keyboard.HotKey(
         pynput.keyboard.HotKey.parse("<ctrl>+m"), lambda: farm.stop()
     )
 
-    log.info("Starting farm - press <Ctrl>+M to stop")
+    log.info("Starting farm — press <Ctrl>+M to stop")
     with pynput.keyboard.Listener(on_press=hotkey.press, on_release=hotkey.release) as listener:  # pyright: ignore[reportArgumentType]
         farm.run()
 
