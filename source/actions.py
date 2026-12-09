@@ -34,7 +34,7 @@ def _log_action(name):
 @_requires_active_game
 def retreat():
     with _log_action("Retreat")():
-        game_utils.click("Retreat1")
+        game_utils.click_and_back("Retreat1")
         game_utils.wait_frames(50)
         game_utils.click_and_back("Retreat1")
 
