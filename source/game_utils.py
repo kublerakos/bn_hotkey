@@ -174,6 +174,7 @@ def click_and_target(pos):
 
 
 def select_ability(num: int):
+    wait_frames(5)
     if num == 1:
         pos = data_loader.positions["AfterW0A0"].center()
         log.debug("Selecting ability slot 1 (weapon 1, ability 1)")
@@ -235,10 +236,11 @@ def skip_battle_end(restart=False):
             break
 
     if not rank_found:
-        log.warning("Could not find any rank button on the battle end screen (How could this happen?)")
+        log.debug("Could not find any rank button on the battle end screen, battle end without SP earned")
 
 
 def attack(pos):
+    wait_frames(10)
     crosshair = _get_crosshair()
     if crosshair is not None:
         log.debug(f"Attacking with crosshair")
@@ -343,6 +345,24 @@ def wait_for_end_screen():
     while not os_utils.check_pixel(check):
         os_utils.sleep(0.1)
     log.debug("End screen displayed")
+
+
+def show_next_wave():
+    log.debug("Showing next wave")
+    click_long("WaveNext")
+
+
+def show_previous_wave():
+    log.debug("Showing previous wave")
+    click_long("WavePrev")
+
+
+def retreat():
+    pos = get_pos()
+    click_long("Retreat1")
+    wait_frames(35)
+    click_long("Retreat1")
+    set_pos(pos)
 
 
 def get_input_priviliges():

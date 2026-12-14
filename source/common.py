@@ -143,7 +143,7 @@ class Color():
         for i in range(3):
             diff = abs(self_t[i] - other_t[i])
             if diff > tolerance_t[i]:
-                log.debug(f"Color mismatch at component {i}: |{self_t[i]} - {other_t[i]}| = {diff} > {tolerance_t[i]}")
+                # log.debug(f"Color mismatch at component {i}: |{self_t[i]} - {other_t[i]}| = {diff} > {tolerance_t[i]}")
                 return False
 
         return True
