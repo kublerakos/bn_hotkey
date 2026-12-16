@@ -17,6 +17,10 @@ FRAME_TIME = 1 / (os_utils.get_refresh_rate() * 0.9)
 MODIFIERS = [keyboard.Key.alt, keyboard.Key.ctrl, keyboard.Key.shift, keyboard.Key.cmd]
 CONFIGURED_WAIT_TIME = 1
 
+SCALED_POS_DISTANCE_X = 154
+SCALED_POS_DISTANCE_Y = 77
+SCALED_POS_DISTANCE = common.Vector2(SCALED_POS_DISTANCE_X, SCALED_POS_DISTANCE_Y)
+
 
 def release_all_modifiers():
     global k_controller
@@ -360,12 +364,62 @@ def show_previous_wave():
     click_long("WavePrev")
 
 
+def show_last_wave():
+    log.debug("Showing last wave")
+    for _ in range(5):
+        click_long("WaveNext")
+
+
+def show_first_wave():
+    log.debug("Showing first wave")
+    for _ in range(5):
+        click_long("WavePrev")
+
+
 def retreat():
     pos = get_pos()
     click_long("Retreat1")
     wait_frames(35)
     click_long("Retreat1")
     set_pos(pos)
+
+
+def check_for_enemy(check: common.Check | str) -> bool:
+    if isinstance(check, str):
+        check = data_loader.context_checks[check]
+
+    found = False
+    if isinstance(check, common.PixelCheck):
+        for column in [-2,-1,0,1,2]:
+            pixel = check.pixel + (SCALED_POS_DISTANCE * column)
+            if os_utils.check_pixel(common.PixelCheck(pixel, check.color, check.tolerance)):
+                log.debug(f"Searched enemy found at column {column + 3}")
+                found = True
+    elif isinstance(check, common.RectCheck):
+        for column in [-2,-1,0,1,2]:
+            rect = check.rect.translate(SCALED_POS_DISTANCE * column)
+            if os_utils.check_any_pixel_in_rect(common.RectCheck(rect, check.color, check.tolerance)):
+                log.debug(f"Searched enemy found at column {column + 3}")
+                found = True
+    else:
+        log.debug(f"`{check}` does not match PixelCheck or RectCheck")
+        log.error("Something went wrong")
+        raise
+    return found
+
+
+def look_for_enemy(check: common.Check | str) -> None:
+    show_last_wave()
+    wait_frames(20)
+    while not check_for_enemy(check):
+        fight()
+        wait_for_turn()
+        retreat()
+        wait_for_end_screen()
+        skip_battle_end(restart=True)
+        wait_for_fight()
+        show_last_wave()
+        wait_frames(20)
 
 
 def get_input_priviliges():

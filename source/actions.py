@@ -94,6 +94,13 @@ def show_previous_wave():
         game_utils.set_pos(prev)
 
 
+@_requires_active_game
+def find_general_ashe():
+    with _log_action("Looking for General Ashe")():
+        game_utils.look_for_enemy("GenAshe")
+
+
+
 local_scope = locals().copy()
 for name, function in local_scope.items():
     if callable(function) and not name.startswith("_"):

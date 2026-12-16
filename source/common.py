@@ -1,7 +1,7 @@
 import dataclasses
 from datetime import timedelta
-from typing import Dict
-from log import log, log_func
+from typing import Dict, Self
+from log import log
 from time import time_ns
 
 class UnkownObjectException(Exception):
@@ -75,6 +75,12 @@ class Vector2():
             d["x"],
             d["y"],
         )
+
+    def __add__(self, pos: Vector2) -> Vector2:
+        return Vector2(self.x + pos.x, self.y + pos.y)
+
+    def __mul__(self, scalar: int) -> Vector2:
+        return Vector2(self.x * scalar, self.y * scalar)
 
     def __repr__(self) -> str:
         return f"(x: {self.x}, y: {self.y})"
@@ -212,6 +218,9 @@ class Rect():
     w: int
     h: int
 
+    def translate(self, translation: Vector2) -> Rect:
+        return Rect(self.x + translation.x, self.y + translation.y, self.w, self.h)
+
     def center(self) -> tuple[int, int]:
         """Return the center point of this rectangle.
 
@@ -260,3 +269,6 @@ def time_it(func):
         return ret
 
     return time_it_wrap
+
+
+Check = PixelCheck | RectCheck

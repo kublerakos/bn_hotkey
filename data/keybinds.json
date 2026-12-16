@@ -40,6 +40,11 @@
         "name": "Target with ability 2"
     },
     {
+        "action": "find_general_ashe",
+        "bind": "g",
+        "name": "Find General Ashe"
+    },
+    {
         "action": "target_with_ability_3",
         "bind": "e",
         "name": "Target with ability 3"
