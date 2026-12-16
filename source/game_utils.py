@@ -266,7 +266,7 @@ def wait_for_fight():
 
 
 def fight():
-    log.info("FIGHT button clicked")
+    log.debug("FIGHT button clicked")
     click_long("Fight")
 
 
@@ -309,7 +309,7 @@ def wait_for_turn():
     assert isinstance(check, common.RectCheck), f"Turn check must be a `RectCheck`"
     while not os_utils.check_any_pixel_in_rect(check):
         os_utils.sleep(0.1)
-    log.info("Turn cue detected")
+    log.debug("Turn cue detected")
 
 
 def wait_for_turn_or_end_screen():
