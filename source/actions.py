@@ -78,6 +78,22 @@ def start_fight():
         game_utils.set_pos(prev)
 
 
+@_requires_active_game
+def show_next_wave():
+    with _log_action("Show next wave")():
+        prev = game_utils.get_pos()
+        game_utils.show_next_wave()
+        game_utils.set_pos(prev)
+
+
+@_requires_active_game
+def show_previous_wave():
+    with _log_action("Show previous wave")():
+        prev = game_utils.get_pos()
+        game_utils.show_previous_wave()
+        game_utils.set_pos(prev)
+
+
 local_scope = locals().copy()
 for name, function in local_scope.items():
     if callable(function) and not name.startswith("_"):

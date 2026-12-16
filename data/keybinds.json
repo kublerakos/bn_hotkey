@@ -20,6 +20,16 @@
         "name": "Skip"
     },
     {
+        "action": "show_next_wave",
+        "bind": "d",
+        "name": "Next Wave"
+    },
+    {
+        "action": "show_previous_wave",
+        "bind": "a",
+        "name": "Previous Wave"
+    },
+    {
         "action": "target_with_ability_1",
         "bind": "q",
         "name": "Target with ability 1"
