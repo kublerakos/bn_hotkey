@@ -218,6 +218,7 @@ def check_redo_battle_on():
 
 
 def skip_battle_end(restart=False):
+    prev = get_pos()
     if restart:
         check_redo_battle_on()
     log.debug("Skipping battle results / SP earned screen")
@@ -237,6 +238,8 @@ def skip_battle_end(restart=False):
 
     if not rank_found:
         log.debug("Could not find any rank button on the battle end screen, battle end without SP earned")
+    
+    set_pos(prev)
 
 
 def attack(pos):
