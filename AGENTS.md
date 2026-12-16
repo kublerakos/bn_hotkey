@@ -20,7 +20,7 @@ Game is detected by `pgrep -f BattleNations`. Window found via `kdotool search "
 ## Editing data files
 - All three JSON files must conform to their `.schema.json`; schema validation is available via:
   `python -m source.data_loader`
-- `position` entries use `"name"` + a Rect/Position dict. When modifying, keep the `"name"` key during serialization (it's stripped internally).
+- `position` entries use `"name"` + a Rect/Vector2 dict. When modifying, keep the `"name"` key during serialization (it's stripped internally).
 - `pixel_checks` uses PixelCheck (`pixel` + `color` + `tolerance`) or RectCheck (`rect` + `color` + `tolerance`). Coordinates are in **unscaled** (base DPI) space — they get scaled at runtime by `os_utils.from_scaled() / to_scaled()` using the active display scale from `kscreen-doctor`.
 
 ## Key code flow

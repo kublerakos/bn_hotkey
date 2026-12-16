@@ -299,7 +299,7 @@ def get_pixel_from_game(**kwargs):
         assert False, "dbus reply did not contain a valid color"
     pos = get_mouse_position()
     front_window(window)
-    return Position(*pos), Color(*color)
+    return Vector2(*pos), Color(*color)
 
 
 def from_scaled(data):

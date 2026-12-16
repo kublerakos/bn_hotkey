@@ -242,7 +242,7 @@ class PixelCheckWindow(QMainWindow):
             self.edit_color(index.row())
 
     def add_region(self):
-        new_check = common.PixelCheck(common.Position(0,0), common.Color(0,0,0), common.Color(0,0,0))
+        new_check = common.PixelCheck(common.Vector2(0,0), common.Color(0,0,0), common.Color(0,0,0))
         self.model.add_check("", new_check)
         self.refresh_cell_widgets()
 

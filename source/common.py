@@ -58,7 +58,7 @@ class JSONEncoder():
 
 
 @dataclasses.dataclass(init=True, frozen=True, repr=False)
-class Position():
+class Vector2():
     x: int
     y: int
 
@@ -71,7 +71,7 @@ class Position():
 
     @staticmethod
     def from_dict(d):
-        return Position(
+        return Vector2(
             d["x"],
             d["y"],
         )
@@ -159,7 +159,7 @@ class Color():
 
 @dataclasses.dataclass(init=True, frozen=True)
 class PixelCheck():
-    pixel: Position
+    pixel: Vector2
     color: Color
     tolerance: Color
 
@@ -172,7 +172,7 @@ class PixelCheck():
     @staticmethod
     def from_dict(d: Dict):
         return PixelCheck(
-            Position(d["pixel"]["x"], d["pixel"]["y"]),
+            Vector2(d["pixel"]["x"], d["pixel"]["y"]),
             Color(d["color"]["r"], d["color"]["g"], d["color"]["b"]),
             Color(d["tolerance"]["r"], d["tolerance"]["g"], d["tolerance"]["b"]),
         )
@@ -242,7 +242,7 @@ JSONDecoder.register_type(Color.is_color, Color.from_dict)
 JSONDecoder.register_type(Rect.is_rect, Rect.from_dict)
 JSONDecoder.register_type(PixelCheck.is_pixel_check, PixelCheck.from_dict)
 JSONDecoder.register_type(RectCheck.is_rect_check, RectCheck.from_dict)
-JSONDecoder.register_type(Position.is_position, Position.from_dict)
+JSONDecoder.register_type(Vector2.is_position, Vector2.from_dict)
 
 
 def as_time(time: float):
